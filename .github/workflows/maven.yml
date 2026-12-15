@@ -32,4 +32,19 @@ jobs:
     - name: Build with Maven
       run: bash ./mvnw -B clean verify
 
+    - name: Upload Spring Boot JAR
+      uses: actions/upload-artifact@v7
+      with:
+      # Name under which GitHub stores the artifact
+        name: spring-boot-app-jar
+
+      # Upload the JAR generated inside Maven's target directory
+        path: target/*.jar
+
+      # Fail if Maven did not generate a JAR
+        if-no-files-found: error
+
+      # Keep this artifact for seven days
+        retention-days: 7
+
     
