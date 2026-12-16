@@ -42,12 +42,14 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
 
-    # Deploy only after a push to main, never on pull requests.
+    # Deploy only after a push to main.
+    # Pull requests will run CI but never deploy.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
+      # Download the JAR produced by the build job.
       - name: Download Spring Boot JAR
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: spring-boot-app-jar
           path: downloaded-jar
@@ -57,11 +59,14 @@ jobs:
           test -f downloaded-jar/myapp_server-0.0.1-SNAPSHOT.jar
           ls -lh downloaded-jar/
 
+      # Configure SSH using GitHub Secrets.
       - name: Configure SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
         run: |
+          set -e
+
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
@@ -71,39 +76,81 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
+          echo "SSH configuration created."
+
+      # Diagnose host-key configuration before connecting.
+      - name: Diagnose SSH configuration
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          set -e
+
+          echo "Checking EC2 host..."
+          printf 'EC2_HOST = <%s>\n' "$EC2_HOST"
+
+          echo "Checking known_hosts file..."
+          ls -l ~/.ssh/known_hosts
+
+          echo "Checking matching host entry..."
+          ssh-keygen -F "$EC2_HOST" -f ~/.ssh/known_hosts
+
+          echo "Checking stored host fingerprint..."
+          ssh-keygen -lf ~/.ssh/known_hosts
+
+      # Transfer the JAR to EC2.
       - name: Copy JAR to EC2
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
         run: |
-          scp -i ~/.ssh/deploy_key \
+          set -e
+
+          scp \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=$HOME/.ssh/known_hosts \
+            -i ~/.ssh/deploy_key \
             downloaded-jar/myapp_server-0.0.1-SNAPSHOT.jar \
             "$EC2_USER@$EC2_HOST:/tmp/myapp_server-0.0.1-SNAPSHOT.jar"
 
+      # Replace the existing JAR and restart systemd.
       - name: Deploy and restart application
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
         run: |
-          ssh -i ~/.ssh/deploy_key "$EC2_USER@$EC2_HOST" << 'EOF'
+          set -e
+
+          ssh \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=$HOME/.ssh/known_hosts \
+            -i ~/.ssh/deploy_key \
+            "$EC2_USER@$EC2_HOST" << 'EOF'
+
             set -e
 
             APP_DIR="/home/ubuntu/projects/spring-boot-app/target"
             JAR_NAME="myapp_server-0.0.1-SNAPSHOT.jar"
 
-            # Keep a backup of the existing JAR.
+            echo "Starting deployment..."
+
+            # Backup the existing JAR.
             if [ -f "$APP_DIR/$JAR_NAME" ]; then
               cp "$APP_DIR/$JAR_NAME" "$APP_DIR/$JAR_NAME.previous"
+              echo "Previous JAR backed up."
             fi
 
-            # Install the new JAR.
+            # Move new JAR into application directory.
             mv "/tmp/$JAR_NAME" "$APP_DIR/$JAR_NAME"
 
-            # Restart the application.
+            echo "New JAR installed."
+
+            # Restart Spring Boot service.
             sudo systemctl restart spring-boot-app.service
 
-            # Check service status.
+            # Verify service is active.
             sudo systemctl is-active --quiet spring-boot-app.service
 
-            echo "Deployment successful"
+            echo "Spring Boot service is running."
+            echo "Deployment successful."
+
           EOF
