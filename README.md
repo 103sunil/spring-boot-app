@@ -1,112 +1,109 @@
-![Build](https://github.com/alexmanrique/spring-boot-application-example/actions/workflows/maven.yml/badge.svg?branch=master)
-![Coverage](https://github.com/alexmanrique/spring-boot-application-example/blob/badges/.github/badges/jacoco.svg)
+# Spring Boot Application – DevOps Deployment
 
-# Spring boot application example
+A Spring Boot REST API deployed on AWS EC2 using automated CI/CD, Linux service management, Nginx reverse proxy, and HTTPS.
 
-The project is based on a small web service which uses the following technologies:
+This project demonstrates the practical implementation of DevOps practices for building, deploying, securing, and operating a Java application.
 
-- Java 17
-- Spring Boot 3.3.5
-- Spring MVC
-- Database H2 (In-Memory)
-- Maven
-- JUnit 5 for testing
+## Technology Stack
 
-- The architecture of the web service is built with the following components:
-  - DataTransferObjects: Objects which are used for outside communication via the API
-  - Controller: Implements the processing logic of the web service, parsing of parameters and validation of in- and outputs.
-  - Service: Implements the business logic and handles the access to the DataAccessObjects.
-  - DataAccessObjects: Interface for the database. Inserts, updates, deletes and reads objects from the database.
-  - DomainObjects: Functional Objects which might be persisted in the database.
+- **Backend:** Java 17, Spring Boot, Spring MVC
+- **Build & Testing:** Maven, JUnit 5
+- **CI/CD:** GitHub Actions
+- **Cloud:** AWS EC2
+- **Operating System:** Ubuntu Linux
+- **Web Server:** Nginx
+- **Process Management:** systemd
+- **DNS:** DuckDNS
+- **HTTPS:** Let's Encrypt, Certbot
 
-# How to start the app
+## Architecture
 
-## Prerequisites
-
-- Java 8 or higher (Java 17 tested and working)
-- Maven (or use the included Maven Wrapper)
-
-## Build the application
-
-To compile the application, run:
-
-```bash
-./mvnw clean compile
+```text
+Developer
+    |
+    v
+GitHub Repository
+    |
+    v
+GitHub Actions
+(Build & Test)
+    |
+    v
+Automated Deployment
+    |
+    v
+AWS EC2 (Ubuntu)
+    |
+    v
+Nginx (HTTPS / Reverse Proxy)
+    |
+    v
+Spring Boot Application
 ```
 
-Or if you have Maven installed globally:
+## DevOps Implementation
+
+### CI/CD with GitHub Actions
+- Automated application build and verification.
+- Maven-based packaging.
+- Artifact management.
+- Automated deployment to AWS EC2.
+- Application restart after deployment.
+
+### Linux Process Management
+- Configured systemd to manage the Spring Boot application.
+- Enabled automatic service startup.
+- Configured service restart behavior.
+- Application log inspection using journalctl.
+
+### Nginx Reverse Proxy
+- Configured Nginx as the public entry point.
+- Forwarded incoming requests to the Spring Boot application.
+- Restricted direct public access to the backend application port.
+
+### HTTPS and Security
+- Configured a custom DNS hostname.
+- Implemented HTTPS using Let's Encrypt.
+- Managed TLS certificates using Certbot.
+- Configured HTTP-to-HTTPS redirection.
+- Used GitHub Secrets for deployment credentials.
+
+## Application Features
+
+The application provides REST APIs for driver and car management.
+
+- Driver management
+- Car management
+- RESTful API endpoints
+- API documentation using Swagger UI
+- Authentication and authorization
+
+## Run Locally
+
+**Prerequisites:** Java 17 and Maven.
+
+Build:
 
 ```bash
-mvn clean compile
+./mvnw clean verify
 ```
 
-## Run the application
-
-### Using Maven Spring Boot plugin (recommended)
+Run:
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-Or with Maven:
-
-```bash
-mvn spring-boot:run
-```
-
-### Using the compiled JAR
-
-First, build the JAR:
-
-```bash
-./mvnw clean package
-```
-
-Then run it:
+Or execute the packaged JAR:
 
 ```bash
 java -jar target/myapp_server-0.0.1-SNAPSHOT.jar
 ```
 
-## Access the application
+## Future Improvements
 
-Once the application is running, you can access:
-
-- **Swagger UI**: http://localhost:8080/swagger-ui.html
-- **API Base URL**: http://localhost:8080
-- **H2 Console**: http://localhost:8080/h2-console (if enabled)
-
-The application starts a web server on port 8080 and serves SwaggerUI where you can inspect and try existing endpoints.
-
-## Running tests
-
-To run all tests:
-
-```bash
-./mvnw test
-```
-
-Or with Maven:
-
-```bash
-mvn test
-```
-
-## Notes
-
-- The application uses Java 17 and Spring Boot 3.3.5
-- Tests are written using JUnit 5
-- Default credentials for basic authentication: `user` / `password`
-- The compiler is configured with `-parameters` flag for Spring MVC parameter name resolution
-
-# Useful commands
-
-Useful curl commands to test. It can be tested with swagger also: http://localhost:8080/swagger-ui.html
-
-```
-curl -u user:password "http://localhost:8080/v1/cars"
-curl -u user:password "http://localhost:8080/v1/drivers?onlineStatus=ONLINE"
-curl -u user:password "http://localhost:8080/v1/drivers?onlineStatus=ONLINE&deleted=false"
-curl -u user:password "http://localhost:8080/v1/drivers?onlineStatus=ONLINE&deleted=false&username=driver01"
-curl -u user:password -X PUT "http://localhost:8080/v1/drivers/4/car/4545PWR"
-```
+- Application health checks and deployment rollback.
+- Prometheus and Grafana monitoring.
+- Centralized logging.
+- Docker containerization.
+- Kubernetes orchestration.
