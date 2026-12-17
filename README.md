@@ -1,109 +1,106 @@
-# Spring Boot Application – DevOps Deployment
+# Spring Boot Application — DevOps Deployment
 
-A Spring Boot REST API deployed on AWS EC2 using automated CI/CD, Linux service management, Nginx reverse proxy, and HTTPS.
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" />
+  <img src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" />
+  <img src="https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white" />
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" />
+  <img src="https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white" />
+  <img src="https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white" />
+</p>
 
-This project demonstrates the practical implementation of DevOps practices for building, deploying, securing, and operating a Java application.
+## Overview
+
+A Spring Boot REST API application deployed on AWS EC2 using an automated CI/CD pipeline.
+
+The project demonstrates application deployment, Linux service management, reverse proxy configuration, and HTTPS setup using free TLS certificates.
 
 ## Technology Stack
 
-- **Backend:** Java 17, Spring Boot, Spring MVC
-- **Build & Testing:** Maven, JUnit 5
-- **CI/CD:** GitHub Actions
-- **Cloud:** AWS EC2
-- **Operating System:** Ubuntu Linux
-- **Web Server:** Nginx
-- **Process Management:** systemd
-- **DNS:** DuckDNS
-- **HTTPS:** Let's Encrypt, Certbot
+| Category | Technologies |
+|---|---|
+| Backend | Java, Spring Boot, Spring MVC |
+| Build | Maven |
+| Testing | JUnit |
+| CI/CD | GitHub Actions |
+| Cloud | AWS EC2 |
+| Web Server | Nginx |
+| Process Management | Linux systemd |
+| DNS & HTTPS | DuckDNS, Let's Encrypt, Certbot |
 
 ## Architecture
 
 ```text
-Developer
-    |
-    v
-GitHub Repository
-    |
-    v
-GitHub Actions
-(Build & Test)
-    |
-    v
-Automated Deployment
-    |
-    v
-AWS EC2 (Ubuntu)
-    |
-    v
-Nginx (HTTPS / Reverse Proxy)
-    |
-    v
-Spring Boot Application
+       Developer
+           |
+           v
+        GitHub
+           |
+           v
+    GitHub Actions
+           |
+      Build & Test
+           |
+    Automated Deploy
+           |
+           v
+       AWS EC2
+           |
+           v
+         Nginx
+    Reverse Proxy
+           |
+           v
+     Spring Boot
+        REST API
 ```
 
 ## DevOps Implementation
 
-### CI/CD with GitHub Actions
-- Automated application build and verification.
-- Maven-based packaging.
-- Artifact management.
-- Automated deployment to AWS EC2.
-- Application restart after deployment.
-
-### Linux Process Management
-- Configured systemd to manage the Spring Boot application.
-- Enabled automatic service startup.
-- Configured service restart behavior.
-- Application log inspection using journalctl.
-
-### Nginx Reverse Proxy
-- Configured Nginx as the public entry point.
-- Forwarded incoming requests to the Spring Boot application.
-- Restricted direct public access to the backend application port.
-
-### HTTPS and Security
-- Configured a custom DNS hostname.
-- Implemented HTTPS using Let's Encrypt.
-- Managed TLS certificates using Certbot.
-- Configured HTTP-to-HTTPS redirection.
-- Used GitHub Secrets for deployment credentials.
+- **CI/CD Pipeline:** Automated Maven build, testing, and deployment using GitHub Actions.
+- **AWS Deployment:** Hosted the application on an Ubuntu EC2 instance.
+- **Process Management:** Configured systemd to manage the application lifecycle and restart it after failures.
+- **Reverse Proxy:** Configured Nginx to route incoming web requests to the Spring Boot application.
+- **HTTPS:** Enabled encrypted communication using Let's Encrypt and Certbot.
+- **Network Security:** Separated public web access from the application's internal listening interface.
 
 ## Application Features
 
-The application provides REST APIs for driver and car management.
-
-- Driver management
-- Car management
-- RESTful API endpoints
-- API documentation using Swagger UI
-- Authentication and authorization
+- RESTful APIs for driver and car management.
+- Layered application architecture.
+- Request and response DTOs.
+- Swagger/OpenAPI documentation.
+- Authentication and authorization.
 
 ## Run Locally
 
-**Prerequisites:** Java 17 and Maven.
+**Prerequisites**
+- Java
+- Maven
 
-Build:
+**Build and test**
 
 ```bash
 ./mvnw clean verify
 ```
 
-Run:
+**Run the application**
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-Or execute the packaged JAR:
+**API documentation**
 
-```bash
-java -jar target/myapp_server-0.0.1-SNAPSHOT.jar
+```text
+http://localhost:8080/swagger-ui.html
 ```
 
 ## Future Improvements
 
 - Application health checks and deployment rollback.
 - Prometheus and Grafana monitoring.
-- Centralized logging.
+- Centralized application logging.
 - Docker containerization.
-- Kubernetes orchestration.
+- Kubernetes deployment.
+
